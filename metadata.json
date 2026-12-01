@@ -1,0 +1,6 @@
+{
+  "name": "Mr. Emoji's 1920s Storybook Quiz",
+  "description": "An interactive 1920s storybook reading comprehension quiz starring Mr. Emoji, Flooby McWooby, and Mary Dove, complete with auto-grading, PDF export, and a Nano Banana 2.1 watercolor illustration studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

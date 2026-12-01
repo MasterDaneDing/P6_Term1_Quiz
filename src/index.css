@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --parchment-light: #faf4e6;
+    --parchment: #f3e8cf;
+    --parchment-deep: #e6d3ad;
+    --ink: #231a14;
+    --ink-soft: #534235;
+    --brass: #c49234;
+    --brass-dark: #8c621b;
+    --brass-light: #ebd18d;
+    --teal: #2e5d5e;
+    --teal-light: #e0ecea;
+    --burgundy: #872b33;
+    --burgundy-light: #f6e3e5;
+    --emoji-yellow: #f6c724;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #dfd0b2;
+    color: var(--ink);
+    font-family: "Crimson Pro", Georgia, serif;
+    font-size: 18px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.font-display-ornate {
+  font-family: "Cinzel Decorative", "Playfair Display", Georgia, serif;
+}
+
+.font-display {
+  font-family: "Playfair Display", Georgia, serif;
+}
+
+.font-body {
+  font-family: "Crimson Pro", Georgia, serif;
+}
+
+.storybook-backdrop {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(250, 244, 230, 0.72), transparent 45%),
+    radial-gradient(circle at 85% 88%, rgba(196, 146, 52, 0.16), transparent 45%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(35, 26, 20, 0.018) 0px,
+      rgba(35, 26, 20, 0.018) 2px,
+      transparent 2px,
+      transparent 10px
+    );
+}
+
+.slot-pattern-bg {
+  background:
+    linear-gradient(135deg, rgba(230, 211, 173, 0.3) 25%, transparent 25%) -10px 0,
+    linear-gradient(225deg, rgba(230, 211, 173, 0.3) 25%, transparent 25%) -10px 0,
+    #f9f3e4;
+  background-size: 20px 20px;
+}
+
+.speech-bubble-tail::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-bottom: 12px solid #231a14;
+}
+
+.speech-bubble-tail::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-bottom: 10px solid #f3e8cf;
+}
