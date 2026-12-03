@@ -77,6 +77,19 @@ function findGeneratedFile(assetId: string): { filePath: string; ext: string; mt
   return null;
 }
 
+// builtinUrl is root-relative ("/assets/..." -> public/ or dist/, "/src/assets/..." -> repo root).
+// Only report a builtin as ready if the file really exists, otherwise the client
+// should use its SVG fallback instead of a broken image.
+function builtinFileExists(url: string): boolean {
+  const clean = url.split('?')[0].replace(/^\/+/, '');
+  const candidates = [
+    path.resolve(__dirname, 'public', clean),
+    path.resolve(__dirname, 'dist', clean),
+    path.resolve(__dirname, clean),
+  ];
+  return candidates.some((c) => c.startsWith(__dirname) && fs.existsSync(c));
+}
+
 function createGenAIClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -132,7 +145,7 @@ async function startServer() {
           source: 'generated',
           updatedAt: generated.mtimeMs,
         };
-      } else if (spec.builtinUrl) {
+      } else if (spec.builtinUrl && builtinFileExists(spec.builtinUrl)) {
         readyCount += 1;
         assets[spec.id] = {
           id: spec.id,
@@ -272,6 +285,11 @@ async function startServer() {
   } else {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
+    // Missing static files (images, scripts) must 404 rather than fall through
+    // to index.html, so <img onError> fallbacks fire correctly.
+    app.get(/^\/(assets|src)\//, (_req, res) => {
+      res.status(404).end();
+    });
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });
