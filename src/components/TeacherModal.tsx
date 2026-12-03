@@ -160,10 +160,10 @@ export function TeacherModal({
 
             <div className="border-t border-dashed border-[#c49234] pt-3.5">
               <h4 className="font-display text-base font-bold text-[#231a14] mt-0 mb-1">
-                Google Apps Script Web App URL
+                Google Apps Script Web App URL (Both Quizzes)
               </h4>
               <p className="text-sm text-[#534235] mt-0 mb-2">
-                Paste your deployed Apps Script URL ending in <code>/exec</code> to auto-upload Mr. Emoji graded PDFs to Google Drive.
+                Pre-configured for both Mr. Longnose and Mr. Emoji PDF uploads to your Google Drive. You can update the deployed <code>/exec</code> URL below if needed.
               </p>
               <input
                 type="url"
@@ -176,7 +176,9 @@ export function TeacherModal({
                 <button
                   type="button"
                   onClick={() => {
-                    onSaveScriptUrl(urlDraft.trim());
+                    const cleaned = urlDraft.trim() || QUIZ_CONFIG.APPS_SCRIPT_URL;
+                    setUrlDraft(cleaned);
+                    onSaveScriptUrl(cleaned);
                     setStatusMessage('Apps Script Web App URL saved in this browser.');
                   }}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border-2 border-[#231a14] bg-[#f3e8cf] hover:bg-[#ebd18d] font-display text-xs font-bold text-[#231a14] cursor-pointer transition-colors"

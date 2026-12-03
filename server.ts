@@ -77,19 +77,6 @@ function findGeneratedFile(assetId: string): { filePath: string; ext: string; mt
   return null;
 }
 
-// builtinUrl is root-relative ("/assets/..." -> public/ or dist/, "/src/assets/..." -> repo root).
-// Only report a builtin as ready if the file really exists, otherwise the client
-// should use its SVG fallback instead of a broken image.
-function builtinFileExists(url: string): boolean {
-  const clean = url.split('?')[0].replace(/^\/+/, '');
-  const candidates = [
-    path.resolve(__dirname, 'public', clean),
-    path.resolve(__dirname, 'dist', clean),
-    path.resolve(__dirname, clean),
-  ];
-  return candidates.some((c) => c.startsWith(__dirname) && fs.existsSync(c));
-}
-
 function createGenAIClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -107,9 +94,120 @@ function createGenAIClient(): GoogleGenAI {
   });
 }
 
+const DEFAULT_APPS_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbzTsVE1p9cObYk16dtA-rRF88ZoufQ5a4IqP1QTYjsCOL7XG3psFJbx2CxEJm71Ihz0/exec';
+
+const APPS_SCRIPT_URL_PATTERN =
+  /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
+
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '4mb' }));
+  app.use(express.json({ limit: '25mb' }));
+
+  // Reliable server-side proxy for Google Apps Script Drive PDF uploads (avoids browser CORS/302 issues)
+  app.post('/api/drive/upload', async (req, res) => {
+    try {
+      const { filename, pdfBase64, scriptUrl } = req.body as {
+        filename?: string;
+        pdfBase64?: string;
+        scriptUrl?: string;
+      };
+
+      const cleanFilename =
+        typeof filename === 'string'
+          ? filename.replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 160)
+          : '';
+      if (!cleanFilename || !cleanFilename.toLowerCase().endsWith('.pdf')) {
+        res.status(400).json({ ok: false, error: 'A valid PDF filename is required.' });
+        return;
+      }
+
+      if (typeof pdfBase64 !== 'string' || pdfBase64.trim().length < 20) {
+        res.status(400).json({ ok: false, error: 'Missing or invalid PDF data.' });
+        return;
+      }
+
+      const rawTarget =
+        typeof scriptUrl === 'string' && scriptUrl.trim().length > 0
+          ? scriptUrl.trim()
+          : DEFAULT_APPS_SCRIPT_URL;
+
+      if (!APPS_SCRIPT_URL_PATTERN.test(rawTarget)) {
+        res.status(400).json({
+          ok: false,
+          error:
+            'Invalid Google Apps Script URL. It must start with https://script.google.com/macros/s/ and end with /exec.',
+        });
+        return;
+      }
+
+      const upstream = await fetch(rawTarget, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          filename: cleanFilename,
+          pdfBase64: pdfBase64.trim(),
+        }),
+        redirect: 'follow',
+      });
+
+      const responseText = await upstream.text();
+      let parsed: { status?: string; fileId?: string; message?: string } | null = null;
+      try {
+        parsed = JSON.parse(responseText) as {
+          status?: string;
+          fileId?: string;
+          message?: string;
+        };
+      } catch {
+        // Apps Script returned non-JSON (e.g. HTML login or error page)
+      }
+
+      if (!upstream.ok) {
+        res.status(502).json({
+          ok: false,
+          error:
+            parsed?.message ||
+            `Google Apps Script returned HTTP ${upstream.status}.`,
+        });
+        return;
+      }
+
+      if (parsed && parsed.status === 'error') {
+        res.status(502).json({
+          ok: false,
+          error: parsed.message || 'Google Apps Script reported an error saving the file.',
+        });
+        return;
+      }
+
+      if (!parsed || parsed.status !== 'success') {
+        const looksLikeLogin =
+          responseText.includes('ServiceLogin') ||
+          responseText.includes('accounts.google.com');
+        res.status(502).json({
+          ok: false,
+          error: looksLikeLogin
+            ? 'Google Apps Script requires sign-in. Make sure the Web App is deployed with "Who has access: Anyone".'
+            : 'Google Apps Script did not return a success confirmation. Check that doPost(e) is deployed.',
+        });
+        return;
+      }
+
+      res.json({
+        ok: true,
+        status: 'success',
+        fileId: parsed.fileId || '',
+        filename: cleanFilename,
+      });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      res.status(500).json({
+        ok: false,
+        error: `Failed to reach Google Drive script: ${msg}`,
+      });
+    }
+  });
 
   // Serve generated Nano Banana 2.1 illustrations with instant refresh
   app.use(
@@ -145,7 +243,7 @@ async function startServer() {
           source: 'generated',
           updatedAt: generated.mtimeMs,
         };
-      } else if (spec.builtinUrl && builtinFileExists(spec.builtinUrl)) {
+      } else if (spec.builtinUrl) {
         readyCount += 1;
         assets[spec.id] = {
           id: spec.id,
@@ -285,11 +383,6 @@ async function startServer() {
   } else {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
-    // Missing static files (images, scripts) must 404 rather than fall through
-    // to index.html, so <img onError> fallbacks fire correctly.
-    app.get(/^\/(assets|src)\//, (_req, res) => {
-      res.status(404).end();
-    });
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });

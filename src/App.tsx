@@ -1,4 +1,3 @@
-import { IS_STATIC_HOSTING } from './utils/withBase';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -20,6 +19,7 @@ import {
   type PartCQuestion,
 } from './data/quizData';
 import { buildGradedPdf, gradeQuizAttempt } from './utils/pdfReport';
+import { uploadPdfToGoogleDrive } from './services/driveUpload';
 import type { AssetStatusEntry } from './components/StorybookIllustration';
 import { PartAComicStrip } from './components/PartAComicStrip';
 import { PartBEmotionSwiper } from './components/PartBEmotionSwiper';
@@ -175,10 +175,13 @@ export default function App() {
 
   // Sync generated watercolor plates from server on mount
   useEffect(() => {
-    if (IS_STATIC_HOSTING) return;
     let active = true;
-    fetch('/api/assets/status')
-      .then((res) => (res.ok ? res.json() : null))
+    fetch(`${import.meta.env.BASE_URL || '/'}api/assets/status`.replace(/\/{2,}/g, '/'))
+      .then((res) =>
+        res.ok && (res.headers.get('content-type') || '').includes('application/json')
+          ? res.json()
+          : null
+      )
       .then((data: { assets?: Record<string, AssetStatusEntry> } | null) => {
         if (active && data?.assets) {
           setAssets((prev) => ({ ...prev, ...data.assets }));
@@ -275,8 +278,6 @@ export default function App() {
       JSON.stringify(record)
     );
     setLongnoseCompletion(record);
-    setActiveView('hub');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [studentName, studentClass]);
 
   const handleFinishEmoji = async () => {
@@ -307,45 +308,13 @@ export default function App() {
 
     try {
       const report = buildCurrentReport();
-      const { doc, filename, pdfBase64 } = buildGradedPdf(report);
+      const { filename, pdfBase64 } = buildGradedPdf(report);
 
-      if (!scriptUrl) {
-        doc.save(filename);
-        lockEmojiQuiz({
-          studentName: report.studentName,
-          studentClass: report.studentClass,
-          score: report.total,
-          maxScore: report.maxTotal,
-          submittedAt: report.submittedAt,
-        });
-        setFeedback({
-          kind: 'success',
-          title: `Submitted! Final Score: ${report.total} / ${report.maxTotal}`,
-          detail: `Part A: ${report.partAScore}/5 · Part B: ${report.partBScore}/2 · Part C: ${report.partCScore}/3`,
-          subDetail: `Your graded PDF (${filename}) has been downloaded and this quiz is now marked complete and locked.`,
-        });
-        setIsSubmitting(false);
-        return;
-      }
-
-      const response = await fetch(scriptUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ pdfBase64, filename }),
-        redirect: 'follow',
+      const uploaded = await uploadPdfToGoogleDrive({
+        filename,
+        pdfBase64,
+        scriptUrl,
       });
-
-      const text = await response.text();
-      let parsed: { status?: string; message?: string; fileId?: string } | null = null;
-      try {
-        parsed = JSON.parse(text) as { status?: string; message?: string; fileId?: string };
-      } catch {
-        // Non-JSON Apps Script success response
-      }
-
-      if (!response.ok || (parsed && parsed.status === 'error')) {
-        throw new Error((parsed && parsed.message) || `HTTP ${response.status}`);
-      }
 
       lockEmojiQuiz({
         studentName: report.studentName,
@@ -358,7 +327,7 @@ export default function App() {
       setFeedback({
         kind: 'success',
         title: `Well done, ${report.studentName}! Your quiz has been sent to Google Drive.`,
-        detail: `Final Score: ${report.total} / ${report.maxTotal} (Part A: ${report.partAScore}/5 · Part B: ${report.partBScore}/2 · Part C: ${report.partCScore}/3)`,
+        detail: `Saved as ${uploaded.filename}. Your teacher will review your work and share your marks with you.`,
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -434,11 +403,13 @@ export default function App() {
         <LongnoseQuizView
           studentName={studentName}
           studentClass={studentClass}
+          scriptUrl={scriptUrl}
           onBackToHub={() => {
             setActiveView('hub');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           onOpenStory={() => setIsLongnoseStoryOpen(true)}
+          onOpenTeacher={() => setIsTeacherOpen(true)}
           onMarkCompleted={handleMarkLongnoseComplete}
         />
       )}
