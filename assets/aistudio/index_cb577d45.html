@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mr. Emoji's 1920s Storybook Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="page-backdrop" aria-hidden="true"></div>
+
+  <div class="storybook-shell">
+    <!-- Top Masthead -->
+    <header class="masthead">
+      <div class="masthead-deco-bar">
+        <span class="deco-flourish">✦ ❖ ✦</span>
+        <span class="edition-tag">A 1920s Storybook Comprehension Quiz · 10 Marks</span>
+        <div class="masthead-actions">
+          <button
+            id="readStoryBtn"
+            class="story-book-btn"
+            type="button"
+            title="Read the Mr. Emoji Story"
+          >
+            📖 Read the Story
+          </button>
+          <button
+            id="teacherKeyBtn"
+            class="teacher-key-btn"
+            type="button"
+            title="Teacher Unlock Key"
+            aria-label="Teacher Unlock Key"
+          >
+          <svg viewBox="0 0 36 20" width="28" height="16" aria-hidden="true">
+            <circle cx="9" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2" />
+            <circle cx="9" cy="10" r="2.2" fill="currentColor" />
+            <path d="M15.5 10 H33 M26 10 V15 M31 10 V14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <span>Teacher Key</span>
+        </button>
+      </div>
+
+      <div class="masthead-title-row">
+        <div class="mini-emblem" aria-hidden="true">
+          <svg viewBox="0 0 80 80" width="66" height="66">
+            <circle cx="40" cy="40" r="34" fill="#f7c828" stroke="#241b14" stroke-width="3" />
+            <ellipse cx="30" cy="33" rx="4.2" ry="6.2" fill="#241b14" />
+            <ellipse cx="50" cy="33" rx="4.2" ry="6.2" fill="#241b14" />
+            <path d="M24 47 Q40 61 56 47" fill="none" stroke="#241b14" stroke-width="3.5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1>Mr. Emoji &amp; Friends</h1>
+          <p class="subtitle">Starring Mr. Emoji, Flooby McWooby &amp; Mary Dove</p>
+        </div>
+      </div>
+
+      <!-- Student Details & Progress Strip -->
+      <div class="student-bar">
+        <label class="student-field">
+          <span>Student Name</span>
+          <input
+            id="studentName"
+            type="text"
+            maxlength="60"
+            placeholder="Type your full name..."
+            autocomplete="name"
+          />
+        </label>
+        <label class="student-field student-class-field">
+          <span>Class / Group</span>
+          <input
+            id="studentClass"
+            type="text"
+            maxlength="24"
+            placeholder="e.g. 4A"
+          />
+        </label>
+        <div class="marks-badge" aria-live="polite">
+          <span class="marks-label">Total</span>
+          <strong>10 Marks</strong>
+        </div>
+      </div>
+
+      <div id="lockBanner" class="lock-banner hidden" role="status">
+        <span class="lock-icon">🔒</span>
+        <div>
+          <strong>Quiz Already Submitted!</strong>
+          <span id="lockBannerDetail">Your graded PDF has been sent. Ask your teacher to use the Key icon if you need to resend.</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="quizMain">
+      <!-- PART A -->
+      <section class="quiz-card" aria-labelledby="partATitle">
+        <div class="section-header">
+          <div>
+            <span class="part-pill">Part A · 5 Marks</span>
+            <h2 id="partATitle">The Comic Strip Story</h2>
+          </div>
+          <p class="section-desc">
+            Look at the sentence on each empty comic box, then drag the matching 1920s illustration into the box (or tap a picture and tap a box).
+          </p>
+        </div>
+
+        <div id="comicSlotsGrid" class="comic-slots-grid" aria-label="Comic Story Boxes"></div>
+
+        <div class="tray-header">
+          <span>🎨 Illustration Tray (8 Panels — Choose the 5 that match!)</span>
+          <button id="clearPartABtn" type="button" class="secondary-mini-btn">Reset Panels</button>
+        </div>
+        <div id="comicTray" class="comic-tray" aria-label="Draggable Comic Panels"></div>
+      </section>
+
+      <!-- PART B -->
+      <section class="quiz-card" aria-labelledby="partBTitle">
+        <div class="section-header">
+          <div>
+            <span class="part-pill">Part B · 2 Marks</span>
+            <h2 id="partBTitle">Read Mr. Emoji's Face</h2>
+          </div>
+          <p class="section-desc">
+            Read Mr. Emoji's speech bubble below him. Swipe left/right or click the brass arrows to choose the matching facial expression!
+          </p>
+        </div>
+
+        <div id="partBGrid" class="part-b-grid"></div>
+      </section>
+
+      <!-- PART C -->
+      <section class="quiz-card" aria-labelledby="partCTitle">
+        <div class="section-header">
+          <div>
+            <span class="part-pill">Part C · 3 Marks</span>
+            <h2 id="partCTitle">The Grand Adverb Wheel</h2>
+          </div>
+          <p class="section-desc">
+            Look at each scene and turn or click the 1920s Adverb Wheel to choose the word that completes the sentence!
+          </p>
+        </div>
+
+        <div id="partCList" class="part-c-list"></div>
+      </section>
+
+      <!-- SUBMISSION FOOTER -->
+      <section class="submit-card">
+        <div id="completionSummary" class="completion-summary">
+          Ready when you are! Double-check all three parts before clicking <strong>Finished!</strong>
+        </div>
+
+        <div class="submit-actions">
+          <button id="finishBtn" type="button" class="finish-btn">
+            <span class="btn-sparkle">✦</span>
+            <span id="finishBtnLabel">Finished!</span>
+            <span class="btn-sparkle">✦</span>
+          </button>
+        </div>
+
+        <div id="submissionResult" class="submission-result hidden" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Teacher Unlock Modal -->
+  <div id="teacherModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="teacherModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="teacherModalTitle">🔑 Teacher Key Access</h3>
+        <button id="closeTeacherModalBtn" type="button" class="icon-close-btn" aria-label="Close modal">✕</button>
+      </div>
+
+      <div id="teacherAuthView">
+        <p class="modal-note">Enter the teacher password to unlock quiz resubmission or configure Google Drive settings.</p>
+        <label class="modal-label">
+          <span>Password</span>
+          <input id="teacherPasswordInput" type="password" placeholder="Enter password..." autocomplete="off" />
+        </label>
+        <p id="teacherAuthError" class="error-text hidden">Incorrect password. Please try again.</p>
+        <div class="modal-actions">
+          <button id="teacherAuthSubmitBtn" type="button" class="primary-modal-btn">Unlock</button>
+        </div>
+      </div>
+
+      <div id="teacherUnlockedView" class="hidden">
+        <div class="teacher-success-pill">✓ Teacher Access Granted</div>
+
+        <div class="teacher-panel-block">
+          <h4>Submission Lock</h4>
+          <p class="modal-note">Unlocking lets the student submit the quiz again on this device.</p>
+          <button id="unlockResendBtn" type="button" class="primary-modal-btn">🔓 Unlock Quiz for Resending</button>
+        </div>
+
+        <div class="teacher-panel-block">
+          <h4>Google Apps Script Web App URL</h4>
+          <p class="modal-note">Paste your deployed Apps Script URL (ending in <code>/exec</code>) if not already embedded in <code>quiz-data.js</code>.</p>
+          <input id="appsScriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+          <div class="modal-actions">
+            <button id="saveScriptUrlBtn" type="button" class="secondary-mini-btn">Save URL</button>
+            <button id="downloadPdfPreviewBtn" type="button" class="secondary-mini-btn">⬇ Download Graded PDF</button>
+          </div>
+          <p id="teacherActionStatus" class="status-text hidden"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Story Text Modal -->
+  <div id="storyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="storyModalTitle">
+    <div class="modal-card story-modal-card">
+      <div class="modal-header">
+        <h3 id="storyModalTitle">📖 The Story of Mr. Emoji</h3>
+        <button id="closeStoryModalBtn" type="button" class="icon-close-btn" aria-label="Close story">✕</button>
+      </div>
+      <div id="storyModalBody" class="story-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="quiz-data.js"></script>
+  <script src="svg-art.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
