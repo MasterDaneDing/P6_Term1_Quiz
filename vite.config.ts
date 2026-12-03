@@ -4,8 +4,12 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+let outDir = path.resolve(import.meta.dirname, 'dist');
+
 export default defineConfig(() => {
   return {
+    // GitHub Pages serves from /<repo>/; set VITE_BASE for that build.
+    base: process.env.VITE_BASE || '/',
     plugins: [
       react(),
       tailwindcss(),
@@ -15,11 +19,14 @@ export default defineConfig(() => {
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
+        configResolved(config) {
+          outDir = path.resolve(config.root, config.build.outDir);
+        },
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
-          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const distDir = outDir;
           const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {

@@ -1,3 +1,4 @@
+import { IS_STATIC_HOSTING } from './utils/withBase';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -174,6 +175,7 @@ export default function App() {
 
   // Sync generated watercolor plates from server on mount
   useEffect(() => {
+    if (IS_STATIC_HOSTING) return;
     let active = true;
     fetch('/api/assets/status')
       .then((res) => (res.ok ? res.json() : null))
