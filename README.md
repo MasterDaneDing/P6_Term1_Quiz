@@ -1,25 +1,20 @@
-# P6 Term 1 Storybook Quiz
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
 
-Requires Node 22.18+ (runs server.ts natively).
+# Run and deploy your AI Studio app
 
-```bash
-npm install
-npm run dev                 # dev server with Vite, http://localhost:3000
-npm run build && npm start  # production
-```
+This contains everything you need to run your app locally.
 
-Optional: copy `.env.example` to `.env` and set `GEMINI_API_KEY` to enable the
-Teacher illustration studio (image regeneration). The quiz works without it.
-Set `PORT` to change the port.
+View your app in AI Studio: https://ai.studio/apps/f3db708f-73a3-4c64-be4d-238dca03242e
 
-## Website (GitHub Pages)
+## Run Locally
 
-Published from the `gh-pages` branch. To update the live site after changes:
-`npm run deploy:pages` (builds and pushes to `gh-pages`).
+**Prerequisites:**  Node.js
 
-Live at:
-https://masterdaneding.github.io/P6_Term1_Quiz/
 
-The Pages build is static (no Express server), so the Teacher illustration
-generator is unavailable there; the quiz itself, grading and PDF export all
-run in the browser.
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`

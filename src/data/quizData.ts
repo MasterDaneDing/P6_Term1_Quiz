@@ -1,5 +1,6 @@
 export const QUIZ_CONFIG = {
-  APPS_SCRIPT_URL: '',
+  APPS_SCRIPT_URL:
+    'https://script.google.com/macros/s/AKfycbzTsVE1p9cObYk16dtA-rRF88ZoufQ5a4IqP1QTYjsCOL7XG3psFJbx2CxEJm71Ihz0/exec',
   TEACHER_PASSWORD: 'patpat',
   LOCK_STORAGE_KEY: 'mr_emoji_quiz_2026_submitted_v1',
   LONGNOSE_LOCK_STORAGE_KEY: 'mr_longnose_quiz_2026_submitted_v1',

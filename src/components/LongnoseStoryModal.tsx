@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BookOpen, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { LONGNOSE_STORY_PAGES } from '../data/longnoseStory';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 interface LongnoseStoryModalProps {
   isOpen: boolean;
@@ -60,7 +61,7 @@ export function LongnoseStoryModal({ isOpen, onClose }: LongnoseStoryModalProps)
             {!imgFailed[page.pageNumber] && (
               <div className="w-full aspect-[4/3] md:aspect-square rounded-xl border-2 border-[#231a14] overflow-hidden bg-[#f3e8cf] shadow-[3px_4px_0_rgba(35,26,20,0.12)]">
                 <img
-                  src={page.imageUrl}
+                  src={resolveAssetUrl(page.imageUrl)}
                   alt={`Mr. Longnose page ${page.pageNumber}: ${page.chapter}`}
                   referrerPolicy="no-referrer"
                   onError={() =>

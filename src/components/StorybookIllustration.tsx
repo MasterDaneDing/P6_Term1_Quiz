@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import { renderFallbackSvgForAsset } from '../utils/svgArt';
-import { withBase } from '../utils/withBase';
 
 export interface AssetStatusEntry {
   id: string;
@@ -22,7 +22,7 @@ export function StorybookIllustration({
   assetEntry,
   className = '',
 }: StorybookIllustrationProps) {
-  const imageUrl = withBase(assetEntry?.url ?? null);
+  const imageUrl = assetEntry?.url ? resolveAssetUrl(assetEntry.url) : null;
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {

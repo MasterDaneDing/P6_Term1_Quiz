@@ -1,4 +1,3 @@
-import { withBase } from '../utils/withBase';
 import {
   AlertCircle,
   ArrowRight,
@@ -7,6 +6,7 @@ import {
   KeyRound,
   Lock,
 } from 'lucide-react';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 export interface QuizCompletionRecord {
   studentName?: string;
@@ -153,7 +153,7 @@ export function FrontPageHub({
           <article className="flex flex-col bg-[#faf4e6] border-[3px] border-[#231a14] rounded-[14px] shadow-[0_8px_0_#231a14] overflow-hidden">
             <div className="relative aspect-[16/10] w-full bg-[#e6d3ad] border-b-[3px] border-[#231a14] overflow-hidden">
               <img
-                src={withBase('/assets/longnose_cover.png')}
+                src={resolveAssetUrl('/assets/longnose_cover.png')}
                 alt="Mr. Longnose storybook cover illustration"
                 referrerPolicy="no-referrer"
                 className={`w-full h-full object-cover block transition-opacity ${
@@ -251,7 +251,7 @@ export function FrontPageHub({
           <article className="flex flex-col bg-[#faf4e6] border-[3px] border-[#231a14] rounded-[14px] shadow-[0_8px_0_#231a14] overflow-hidden">
             <div className="relative aspect-[16/10] w-full bg-[#e6d3ad] border-b-[3px] border-[#231a14] overflow-hidden">
               <img
-                src={withBase('/assets/aistudio/part_c_happily_7e9a12e2.png')}
+                src={resolveAssetUrl('/assets/aistudio/part_c_happily_7e9a12e2.png')}
                 alt="Mr. Emoji and Mary Dove walking happily in a 1920s garden"
                 referrerPolicy="no-referrer"
                 className={`w-full h-full object-cover object-[50%_28%] block transition-opacity ${
